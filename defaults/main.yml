@@ -1,0 +1,13 @@
+---
+# Значения по умолчанию для роли lighthouse-role
+
+lighthouse_archive_url: https://github.com/VKCOM/lighthouse/archive/refs/heads/master.zip
+lighthouse_archive_dest: /tmp/lighthouse.zip
+lighthouse_web_root: /var/www/html/lighthouse-master
+
+# Адрес ClickHouse для прокси Nginx (переопределяется в group_vars/lighthouse.yml)
+clickhouse_proxy_url: "http://127.0.0.1:8123"
+
+# Пути к конфигурации сайта Nginx в Ubuntu/Debian
+lighthouse_nginx_site_available: /etc/nginx/sites-available/lighthouse
+lighthouse_nginx_site_enabled: /etc/nginx/sites-enabled/lighthouse

@@ -1,0 +1,22 @@
+{# Nginx: раздача статики LightHouse и прокси запросов к ClickHouse #}
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    root {{ lighthouse_web_root }};
+    index index.html;
+
+    server_name _;
+
+    location /clickhouse/ {
+        proxy_pass {{ clickhouse_proxy_url }}/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_buffering off;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

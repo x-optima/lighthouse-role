@@ -1,0 +1,16 @@
+galaxy_info:
+  author: x-optima
+  description: Install Nginx and VKCOM LightHouse static UI with ClickHouse proxy
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+  galaxy_tags:
+    - lighthouse
+    - nginx
+    - clickhouse
+
+dependencies: []

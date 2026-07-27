@@ -1,0 +1,6 @@
+---
+# Список пакетов, которые устанавливает роль
+
+lighthouse_packages:
+  - nginx
+  - unzip

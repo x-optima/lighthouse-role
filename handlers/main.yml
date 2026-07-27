@@ -1,0 +1,7 @@
+---
+# Перезапуск Nginx после изменения конфигурации или статики
+- name: Restart nginx service
+  ansible.builtin.service:
+    name: nginx
+    state: restarted
+    enabled: true

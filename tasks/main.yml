@@ -1,0 +1,65 @@
+---
+# Установка Nginx и веб-интерфейса LightHouse на хосте группы «lighthouse».
+
+# nginx — веб-сервер; unzip — для распаковки архива с GitHub
+- name: Install packages for LightHouse
+  ansible.builtin.apt:
+    name: "{{ lighthouse_packages }}"
+    state: present
+    update_cache: true
+  notify: Restart nginx service
+
+- name: Download LightHouse static archive
+  ansible.builtin.get_url:
+    url: "{{ lighthouse_archive_url }}"
+    dest: "{{ lighthouse_archive_dest }}"
+    mode: "0644"
+
+# creates — не распаковывать снова, если файлы уже на месте
+- name: Unarchive LightHouse static into web root
+  ansible.builtin.unarchive:
+    src: "{{ lighthouse_archive_dest }}"
+    dest: /var/www/html/
+    remote_src: true
+    creates: "{{ lighthouse_web_root }}/index.html"
+  notify: Restart nginx service
+
+# Конфигурация Nginx: статика LightHouse и прокси на ClickHouse
+- name: Configure Nginx for LightHouse
+  ansible.builtin.template:
+    src: nginx-lighthouse.conf.j2
+    dest: "{{ lighthouse_nginx_site_available }}"
+    mode: "0644"
+  notify: Restart nginx service
+
+- name: Enable LightHouse site
+  ansible.builtin.file:
+    src: "{{ lighthouse_nginx_site_available }}"
+    dest: "{{ lighthouse_nginx_site_enabled }}"
+    state: link
+  notify: Restart nginx service
+
+- name: Disable default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Restart nginx service
+
+- name: Remove LightHouse archive
+  ansible.builtin.file:
+    path: "{{ lighthouse_archive_dest }}"
+    state: absent
+
+- name: Ensure Nginx is started
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+# Проверка доступности сайта; changed_when: false — это не изменение системы
+- name: Check LightHouse HTTP response
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}/"
+    status_code: 200
+  register: lighthouse_check
+  changed_when: false
